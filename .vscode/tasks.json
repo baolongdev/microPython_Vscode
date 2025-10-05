@@ -1,0 +1,55 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Download device -> app/",
+      "type": "shell",
+      "linux":   { "command": "bash", "args": ["-lc", "mkdir -p app && mpremote connect auto cp -r : app"] },
+      "osx":     { "command": "bash", "args": ["-lc", "mkdir -p app && mpremote connect auto cp -r : app"] },
+      "windows": { "command": "powershell", "args": ["-NoProfile", "-Command", "if (!(Test-Path app)) { New-Item app -ItemType Directory | Out-Null }; py -m mpremote connect auto cp -r : app"] }
+    },
+    {
+      "label": "Upload app/* -> device /",
+      "type": "shell",
+      "linux":   { "command": "bash", "args": ["-lc", "cd app && mpremote connect auto cp -r . :"] },
+      "osx":     { "command": "bash", "args": ["-lc", "cd app && mpremote connect auto cp -r . :"] },
+      "windows": { "command": "powershell", "args": ["-NoProfile", "-Command", "Push-Location app; try { py -m mpremote connect auto cp -r . : } finally { Pop-Location }"] }
+    },
+    {
+      "label": "Reset device",
+      "type": "shell",
+      "linux":   { "command": "bash", "args": ["-lc", "mpremote connect auto reset"] },
+      "osx":     { "command": "bash", "args": ["-lc", "mpremote connect auto reset"] },
+      "windows": { "command": "powershell", "args": ["-NoProfile", "-Command", "py -m mpremote connect auto reset"] }
+    },
+    {
+      "label": "Upload + Reset",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Upload app/* -> device /", "Reset device"],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "List devices",
+      "type": "shell",
+      "linux":   { "command": "bash", "args": ["-lc", "mpremote devs"] },
+      "osx":     { "command": "bash", "args": ["-lc", "mpremote devs"] },
+      "windows": { "command": "powershell", "args": ["-NoProfile", "-Command", "py -m mpremote devs"] }
+    },
+    {
+      "label": "Open REPL",
+      "type": "shell",
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" },
+      "linux":   { "command": "bash", "args": ["-lc", "mpremote connect auto repl"] },
+      "osx":     { "command": "bash", "args": ["-lc", "mpremote connect auto repl"] },
+      "windows": { "command": "powershell", "args": ["-NoProfile", "-Command", "py -m mpremote connect auto repl"] }
+    },
+    {
+      "label": "Mount app + run main",
+      "type": "shell",
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" },
+      "linux":   { "command": "bash", "args": ["-lc", "mpremote connect auto mount app exec \"import main\" repl"] },
+      "osx":     { "command": "bash", "args": ["-lc", "mpremote connect auto mount app exec \"import main\" repl"] },
+      "windows": { "command": "powershell", "args": ["-NoProfile", "-Command", "py -m mpremote connect auto mount app exec \"import main\" repl"] }
+    }
+  ]
+}
